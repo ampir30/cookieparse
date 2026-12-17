@@ -29,6 +29,17 @@ test('reads max-age and same-site', () => {
   assert.equal(cookie.sameSite, 'Lax');
 });
 
+test('keeps invalid expiry without epoch', () => {
+  const result = parseHeaders('sid=abc; Expires=not-a-date');
+  assert.equal(result.cookies[0].expires, 'not-a-date');
+  assert.equal(result.cookies[0].expiresAt, null);
+});
+
+test('accepts zero max-age', () => {
+  const result = parseHeaders('sid=abc; Max-Age=0');
+  assert.equal(result.cookies[0].maxAge, 0);
+});
+
 test('unquotes quoted values', () => {
   const result = parseHeaders('note="hello world"; Path=/');
   assert.equal(result.cookies[0].value, 'hello world');
